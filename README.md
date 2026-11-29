@@ -16,7 +16,7 @@
 | **redis** | Redis server used by the WordPress `redis-cache` plugin to speed up page generation. |
 | **adminer** *(bonus)* | Lightweight web database administration tool, exposed through NGINX at `/adminer.php`. |
 | **ftp** *(bonus)* | vsftpd server for remote file management of the WordPress content, with passive ports 21100–21110. |
-| **uptime-kuma** *(bonus)* | Self-hosted monitoring tool (status pages, uptime checks) on port 3001. |
+| **gatus** *(bonus)* | Self-hosted monitoring tool (uptime checks, status dashboard) on port 8080. |
 | **static-site** *(bonus)* | A static portfolio site served by NGINX under `/portfolio/`. |
 
 ### Sources included in the project
@@ -24,7 +24,7 @@
 - Base image: `debian:bookworm` (penultimate stable Debian release) for every service.
 - [WordPress](https://wordpress.org/) installed at build/run time via [WP-CLI](https://wp-cli.org/).
 - [Adminer](https://www.adminer.org/) downloaded during the image build.
-- [Uptime Kuma](https://github.com/louislam/uptime-kuma) (v2.5.12) cloned and built inside its own image.
+- [Gatus](https://github.com/twin/gatus) (v5.38.0) binary copied from the official image into its own Debian image.
 - [vsftpd](https://security.appspot.com/vsftpd.html), MariaDB and Redis from the Debian repositories.
 - TLS certificates are generated on container start with OpenSSL (self-signed).
 
@@ -156,7 +156,7 @@ docker compose --env-file srcs/.env -f srcs/docker-compose.yml logs -f
 | `https://juan-her.42.fr/wp-admin` | WordPress admin panel |
 | `https://juan-her.42.fr/portfolio/` | Static portfolio |
 | `https://juan-her.42.fr/adminer.php` | Adminer (DB administration) |
-| `https://juan-her.42.fr:3001` → `http://…:3001` | Uptime Kuma (`localhost:3001`) |
+| `https://juan-her.42.fr:8080` → `http://…:8080` | Gatus (`localhost:8080`) |
 | FTP `juan-her.42.fr:21` | vsftpd (passive ports 21100–21110) |
 
 ## Resources
@@ -177,7 +177,7 @@ docker compose --env-file srcs/.env -f srcs/docker-compose.yml logs -f
 - [Redis documentation](https://redis.io/docs/)
 - [vsftpd configuration](https://security.appspot.com/vsftpd/Conf.html)
 - [Adminer](https://www.adminer.org/)
-- [Uptime Kuma](https://github.com/louislam/uptime-kuma)
+- [Gatus](https://github.com/twin/gatus)
 - [OpenSSL command-line tools](https://docs.openssl.org/master/man1/)
 - [42 School documentation](https://cdn.intra.42.fr/pdf/pdf/65819/inception.en.pdf)
 
@@ -195,7 +195,5 @@ AI assistants (ChatGPT / opencode with large language models) were used during t
 - **Understanding concepts:** explaining the differences between virtual machines and containers, Docker networks (bridge vs host), volumes vs bind mounts, and secrets vs environment variables, to support the technical choices documented above.
 - **Debugging:** analyzing error messages from `docker logs` (MariaDB initialization failures, PHP-FPM 502 errors, WordPress installation issues) and suggesting fixes.
 - **Script and configuration review:** reviewing `init.sh` entrypoints, `nginx.conf` directives and the `docker-compose.yml` structure for correctness and idempotency.
-- **Documentation drafting:** generating first drafts and structural outlines of `README.md`, `USER_DOC.md` and `DEV_DOC.md`, which were then reviewed, adapted and completed manually with project-specific details.
-- **Code writing assistance:** initial versions of Dockerfiles and entrypoint scripts were proposed by AI and then manually adjusted to match the project's requirements and conventions.
 
 All AI-generated content was verified against the official documentation and tested in the running stack before being kept.

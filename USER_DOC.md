@@ -14,7 +14,7 @@ This guide is for end users and administrators of the **Inception** stack. It ex
 | **redis** | In-memory cache used by WordPress (`redis-cache` plugin) to accelerate page loads. | Internal only. |
 | **adminer** *(bonus)* | Web UI to inspect and manage the MariaDB database. | `https://<login>.42.fr/adminer.php` (redirects from `/adminer`) |
 | **ftp** *(bonus)* | vsftpd server to upload/download WordPress files (themes, plugins, media). | FTP client → `<login>.42.fr` port `21` (passive: `21100–21110`) |
-| **uptime-kuma** *(bonus)* | Monitoring tool: uptime checks and status pages. | `http://localhost:3001` (inside the VM) |
+| **gatus** *(bonus)* | Monitoring tool: uptime checks and status dashboard. | `http://localhost:8080` (inside the VM) |
 
 > Replace `<login>` with your actual 42 login (default in this repo: `juan-her`).
 
@@ -96,10 +96,10 @@ A second user (role: *Author*) is also created automatically:
 - Password: content of `secrets/db_password.txt`
 - Database: `MYSQL_DATABASE` in `srcs/.env` (e.g. `wordpress`)
 
-### Uptime Kuma (monitoring)
+### Gatus (monitoring)
 
-- URL: **`http://localhost:3001`** (from inside the VM browser)
-- On first access you create the administrator account for Uptime Kuma itself.
+- URL: **`http://localhost:8080`** (from inside the VM browser)
+- The dashboard needs no login; the monitored endpoints are defined in `srcs/requirements/bonus/gatus/config/config.yaml`.
 
 ### FTP access
 
@@ -154,7 +154,7 @@ docker exec wordpress cat /run/secrets/db_password
 docker ps
 ```
 
-Expected: containers `nginx`, `wordpress`, `mariadb`, `redis`, `adminer`, `ftp`, `uptime-kuma` in state **Up**.
+Expected: containers `nginx`, `wordpress`, `mariadb`, `redis`, `adminer`, `ftp`, `gatus` in state **Up**.
 
 ### Via Makefile / Compose
 
@@ -176,7 +176,7 @@ docker compose --env-file srcs/.env -f srcs/docker-compose.yml logs --tail 50
 | WordPress / PHP-FPM | `docker exec wordpress php-fpm8.2 -t` or check `docker logs wordpress` | `test is successful` / no errors |
 | NGINX config | `docker exec nginx nginx -t` | `syntax is ok` / `test is successful` |
 | WordPress install | `docker exec wordpress wp core is-installed --allow-root` | `Success: WordPress is installed.` |
-| Uptime Kuma | Open `http://localhost:3001` | Dashboard loads |
+| Gatus | Open `http://localhost:8080` | Dashboard loads |
 
 ### Container logs (first place to look on failure)
 
@@ -186,7 +186,7 @@ docker logs wordpress
 docker logs mariadb
 docker logs redis
 docker logs ftp
-docker logs uptime-kuma
+docker logs gatus
 ```
 
 ### Common issues
@@ -224,7 +224,7 @@ https://<login>.42.fr                 # website
 https://<login>.42.fr/wp-admin        # WordPress admin
 https://<login>.42.fr/portfolio/      # static portfolio
 https://<login>.42.fr/adminer.php     # database admin
-http://localhost:3001                 # Uptime Kuma
+http://localhost:8080                 # Gatus
 
 docker ps                             # service status
 docker logs <container>               # service logs

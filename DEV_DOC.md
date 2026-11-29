@@ -41,7 +41,9 @@ inception/
             │   └── tools/
             │       ├── ftp.conf
             │       └── init.sh
-            ├── uptime-kuma/Dockerfile
+            ├── gatus/
+            │   ├── Dockerfile
+            │   └── config/config.yaml
             └── static-site/          # Served by nginx at /portfolio/
                 ├── index.html
                 ├── css/style.css
@@ -163,7 +165,7 @@ srcs/.env
 
 Declares:
 
-- **7 services** (`mariadb`, `redis`, `adminer`, `wordpress`, `ftp`, `uptime-kuma`, `nginx`), each with `build`, `restart: always`, and the `inception` network.
+- **7 services** (`mariadb`, `redis`, `adminer`, `wordpress`, `ftp`, `gatus`, `nginx`), each with `build`, `restart: always`, and the `inception` network.
 - **1 network:** `inception` (bridge, fixed name).
 - **2 named volumes** with `driver_opts` mapping to `/home/${LOGIN}/data/...`.
 - **4 secrets** pointing to `../secrets/*.txt`.
@@ -234,7 +236,7 @@ Expected startup order (enforced by `depends_on` + init scripts):
 
 1. `mariadb` initializes the database (first run only) → accepts connections  
 2. `redis` becomes healthy (`redis-cli ping` → `PONG`)  
-3. `adminer`, `ftp`, `uptime-kuma` start  
+3. `adminer`, `ftp`, `gatus` start  
 4. `wordpress` waits for MariaDB, downloads WP core, creates `wp-config.php`, installs WP, creates users, enables Redis cache → PHP-FPM on `:9000`  
 5. `nginx` generates TLS cert if missing, renders config with `envsubst`, starts on `:443`
 
@@ -276,7 +278,7 @@ docker network inspect inception           # containers + IPs
 docker run --rm --network inception alpine ping wordpress   # DNS by service name
 ```
 
-All inter-service traffic uses container DNS names: `mariadb`, `wordpress`, `redis`, `adminer`. Nothing but NGINX publishes a host port (`443`), plus FTP (`21`, `21100-21110`) and Uptime Kuma (`3001`) for the bonus services.
+All inter-service traffic uses container DNS names: `mariadb`, `wordpress`, `redis`, `adminer`. Nothing but NGINX publishes a host port (`443`), plus FTP (`21`, `21100-21110`) and Gatus (`8080`) for the bonus services.
 
 ### Volumes
 
@@ -395,7 +397,7 @@ Browser ──HTTPS:443──▶ nginx
 | 3306 | mariadb | ❌ internal |
 | 6379 | redis | ❌ internal |
 | 21, 21100–21110 | ftp (vsftpd) | ✅ yes (bonus) |
-| 3001 | uptime-kuma | ✅ yes (bonus) |
+| 8080 | gatus | ✅ yes (bonus) |
 
 ---
 
@@ -408,7 +410,7 @@ Browser ──HTTPS:443──▶ nginx
 | `Access denied for user` | Wrong `db_password` secret or DB user | Recreate secret file, `make re` |
 | Volume empty on host | `device:` path wrong or dirs not created | Check `LOGIN` in `.env`; `make` creates dirs via `mkdir -p` |
 | Compose error: network exists | Leftover network from manual tests | `docker network rm inception` then `make` |
-| Port already allocated | Another process using 443/3001/21 | `sudo ss -lntp \| grep <port>` and free it |
+| Port already allocated | Another process using 443/8080/21 | `sudo ss -lntp \| grep <port>` and free it |
 | TLS handshake fails on 1.2 | Custom nginx.conf regression | `docker exec nginx nginx -t` and review `ssl_protocols` |
 
 ### Useful debug commands
