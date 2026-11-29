@@ -1,0 +1,46 @@
+endpoints:
+  - name: WordPress
+    group: Inception
+    url: "https://nginx/"
+    interval: 30s
+    client:
+      insecure: true
+      timeout: 5s
+    conditions:
+      - "[STATUS] == 200"
+
+  - name: Adminer
+    group: Inception
+    url: "https://nginx/adminer.php"
+    interval: 30s
+    client:
+      insecure: true
+      timeout: 5s
+    conditions:
+      - "[STATUS] == 200"
+
+  - name: MariaDB
+    group: Inception
+    url: "tcp://mariadb:3306"
+    interval: 30s
+    conditions:
+      - "[CONNECTED] == true"
+
+  - name: Redis
+    group: Inception
+    url: "tcp://redis:6379"
+    interval: 30s
+    conditions:
+      - "[CONNECTED] == true"
+
+  - name: FTP
+    group: Inception
+    url: "tcp://ftp:21"
+    interval: 30s
+    conditions:
+      - "[CONNECTED] == true"
+
+ui:
+  title: "Inception Monitoring"
+  dashboard-heading: "Inception Services"
+  dashboard-subheading: "Service availability monitoring"

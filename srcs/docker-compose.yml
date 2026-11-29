@@ -72,16 +72,6 @@ services:
       - "21100-21110:21100-21110"
     restart: always
 
-  uptime-kuma:
-    build: ./requirements/bonus/uptime-kuma
-    image: uptime-kuma
-    container_name: uptime-kuma
-    ports:
-      - "3001:3001"
-    networks:
-      - inception
-    restart: always
-
   nginx:
     build:
       context: ./requirements
@@ -95,6 +85,17 @@ services:
       - "443:443"
     volumes:
       - wp_files:/var/www/html
+    networks:
+      - inception
+    restart: always
+
+
+  gatus:
+    build: ./requirements/bonus/gatus
+    image: gatus
+    container_name: gatus
+    ports:
+      - "8080:8080"
     networks:
       - inception
     restart: always
